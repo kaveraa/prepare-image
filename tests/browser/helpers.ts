@@ -6,10 +6,12 @@ export type Rgba = readonly [number, number, number, number]
 
 /** A working canvas for the tests. */
 export function testSurface(width: number, height: number): {
-  canvas: OffscreenCanvas
-  ctx: OffscreenCanvasRenderingContext2D
+  canvas: HTMLCanvasElement
+  ctx: CanvasRenderingContext2D
 } {
-  const canvas = new OffscreenCanvas(width, height)
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('no 2d context in test')
   return { canvas, ctx }
@@ -19,18 +21,20 @@ export function testSurface(width: number, height: number): {
 export async function drawToBlob(
   width: number,
   height: number,
-  draw: (ctx: OffscreenCanvasRenderingContext2D) => void,
+  draw: (ctx: CanvasRenderingContext2D) => void,
   type = 'image/png',
   quality = 0.92,
 ): Promise<Blob> {
   const { canvas, ctx } = testSurface(width, height)
   draw(ctx)
-  return await canvas.convertToBlob({ type, quality })
+  return await new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed in test'))), type, quality)
+  })
 }
 
 /** The four quadrants, each in a plain colour. */
 export function drawQuadrants(
-  ctx: OffscreenCanvasRenderingContext2D,
+  ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
 ): void {
@@ -142,7 +146,7 @@ export function withExifOrientation(
 export async function jpegWithOrientation(
   width: number,
   height: number,
-  draw: (ctx: OffscreenCanvasRenderingContext2D) => void,
+  draw: (ctx: CanvasRenderingContext2D) => void,
   orientation: number,
 ): Promise<Blob> {
   const plain = await drawToBlob(width, height, draw, 'image/jpeg', 0.95)
