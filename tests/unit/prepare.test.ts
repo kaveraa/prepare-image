@@ -13,7 +13,7 @@ function fakeImaging(
     size?: { width: number; height: number }
     canDecode?: (blob: Blob) => boolean
     webp?: boolean
-    bytesFor?: (quality: number) => number
+    bytesFor?: (encode: EncodeOptions) => number
   } = {},
 ): Imaging & { encodes: EncodeOptions[]; closed: () => number } {
   const size = options.size ?? { width: 4000, height: 3000 }
@@ -41,7 +41,7 @@ function fakeImaging(
     async encode(_image: DecodedImage, encodeOptions: EncodeOptions): Promise<Blob> {
       encodes.push(encodeOptions)
 
-      return new Blob([new Uint8Array(options.bytesFor?.(encodeOptions.quality) ?? 1000)], {
+      return new Blob([new Uint8Array(options.bytesFor?.(encodeOptions) ?? 1000)], {
         type: `image/${encodeOptions.format}`,
       })
     },
@@ -120,7 +120,7 @@ describe('prepareImage', () => {
     const source = jpeg({})
     const imaging = fakeImaging({
       size: { width: 4000, height: 3000 },
-      bytesFor: (quality) => Math.round(quality * 1_000_000),
+      bytesFor: ({ quality }) => Math.round(quality * 1_000_000),
     })
 
     const ready = await prepareImage(fileOf(source, 'big.jpg', 'image/jpeg'), {
@@ -145,7 +145,42 @@ describe('prepareImage', () => {
 
     await prepareImage(fileOf(source, 'chart.png', 'image/png'), { imaging, maxBytes: 10 })
 
-    expect(imaging.encodes).toHaveLength(1)
+    expect(new Set(imaging.encodes.map((one) => one.quality)).size).toBe(1)
+  })
+
+  it('shrinks the image when the lowest quality is still too heavy', async () => {
+    const imaging = fakeImaging({
+      size: { width: 4000, height: 3000 },
+      bytesFor: ({ width, height }) => width * height,
+    })
+
+    const ready = await prepareImage(fileOf(jpeg({}), 'big.jpg', 'image/jpeg'), {
+      imaging,
+      maxBytes: 1_000_000,
+    })
+
+    expect(ready.bytes).toBeLessThanOrEqual(1_000_000)
+    expect(ready.width).toBeLessThan(2000)
+    expect(ready.width / ready.height).toBeCloseTo(4 / 3, 2)
+    expect(ready.changed).toContain('resized')
+  })
+
+  it('stops shrinking after a few tries and returns its best effort', async () => {
+    const imaging = fakeImaging({ bytesFor: () => 1_000_000 })
+
+    const ready = await prepareImage(fileOf(jpeg({}), 'big.jpg', 'image/jpeg'), { imaging, maxBytes: 10 })
+
+    expect(ready.bytes).toBe(1_000_000)
+    expect(imaging.encodes.length).toBeLessThan(15)
+  })
+
+  it('re-encodes a file that needs no change when it is over the budget', async () => {
+    const imaging = fakeImaging({ size: { width: 800, height: 600 }, webp: false })
+
+    const ready = await prepareImage(fileOf(jpeg({}), 'small.jpg', 'image/jpeg'), { imaging, maxBytes: 10 })
+
+    expect(imaging.encodes.length).toBeGreaterThan(0)
+    expect(ready.changed).toContain('resized')
   })
 
   it('says clearly when a heic photo needs a decoder', async () => {

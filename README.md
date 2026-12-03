@@ -159,7 +159,7 @@ interface PreparedImage {
 | `maxSize` | `2000` | Longest edge, in pixels. The image is never enlarged |
 | `format` | `'auto'` | `'webp'`, `'jpeg'`, `'png'`, or `'auto'`: WebP as soon as the browser can write it |
 | `quality` | `0.82` | From 0 to 1. No effect on PNG |
-| `maxBytes` | - | Size to aim for. The quality steps down to get close to it |
+| `maxBytes` | - | Size to aim for. The quality steps down, then the dimensions if that is not enough |
 | `background` | `'#ffffff'` | Colour laid under transparency when the output is a JPEG |
 | `alwaysReencode` | `false` | Re-encode even when nothing has to change |
 | `decodeHeic` | - | Your HEIC decoder, called only if the browser fails |
