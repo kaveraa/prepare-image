@@ -53,7 +53,7 @@ Poussez votre branche, ouvrez une PR vers `main` et remplissez la checklist prop
 
 ### Publier une version (mainteneur)
 
-Après la fusion : mettre à jour la version dans `package.json` et le `CHANGELOG.md` (via une PR), créer un tag `vX.Y.Z` sur `main`, puis lancer `npm publish`.
+Après la fusion : mettre à jour la version dans `package.json` et le `CHANGELOG.md` (via une PR), créer un tag `vX.Y.Z` sur `main` et le pousser : le workflow `Release` publie sur npm.
 
 ### Changer la bannière (mainteneur)
 
@@ -115,7 +115,7 @@ Push your branch, open a PR to `main` and fill in the checklist. The PR can be m
 
 ### Release a version (maintainer)
 
-After the merge: update the version in `package.json` and the `CHANGELOG.md` (with a PR), create a `vX.Y.Z` tag on `main`, then run `npm publish`.
+After the merge: update the version in `package.json` and the `CHANGELOG.md` (with a PR), create a `vX.Y.Z` tag on `main` and push it: the `Release` workflow publishes to npm.
 
 ### Change the banner (maintainer)
 
