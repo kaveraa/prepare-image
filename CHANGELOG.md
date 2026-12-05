@@ -4,6 +4,13 @@
 
 **EN** All important changes of the package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Corrigé / Fixed
+
+- **FR** `maxBytes` est mieux respecté : quand la qualité la plus basse ne suffit pas, les dimensions sont réduites par paliers (jusqu'à 4 fois), et `changed` contient alors `'resized'`. Un fichier qui n'avait rien à changer mais dépasse `maxBytes` est maintenant réencodé au lieu d'être rendu tel quel.
+  **EN** `maxBytes` is better honoured: when the lowest quality is not enough, the dimensions are reduced step by step (up to 4 times), and `changed` then holds `'resized'`. A file that needed no change but is over `maxBytes` is now re-encoded instead of returned as is.
+
 ## [1.1.0] - 2026-10-08
 
 ### Maintenance

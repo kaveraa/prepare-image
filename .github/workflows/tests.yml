@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: ['22', '24']
+        node: ['22', '24', '26']
 
     steps:
       - uses: actions/checkout@v7
@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
 
       - run: npm run typecheck
       - run: npm test
@@ -33,7 +33,7 @@ jobs:
   # The real canvas of a real browser: this is where decoding, rotation,
   # resizing and encoding are checked.
   browser:
-    name: Chromium
+    name: Chromium, Firefox, WebKit
     runs-on: ubuntu-latest
 
     steps:
@@ -43,9 +43,9 @@ jobs:
         with:
           node-version: '24'
 
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
 
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
 
       - run: npm run test:browser
 

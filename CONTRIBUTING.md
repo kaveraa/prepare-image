@@ -12,10 +12,10 @@ Merci de votre aide ! Toute modification passe par une **Pull Request** : la bra
 git clone https://github.com/kaveraa/prepare-image.git
 cd prepare-image
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
-Il faut Node.js 22 ou plus. Chromium sert aux tests qui ont besoin d'un vrai canevas.
+Il faut Node.js 22 ou plus. Chromium, Firefox et WebKit servent aux tests qui ont besoin d'un vrai canevas.
 
 ### 2. Créer une branche
 
@@ -29,7 +29,7 @@ Préfixes conseillés : `feat/` (nouveauté), `fix/` (correction), `docs/` (docu
 
 ```bash
 npm test              # la logique pure, sous Node : lecture d'octets, calculs, orchestration
-npm run test:browser  # le vrai canevas, dans Chromium : decodage, rotation, encodage
+npm run test:browser  # le vrai canevas, dans Chromium, Firefox et WebKit : decodage, rotation, encodage
 npm run test:all      # les deux
 npm run typecheck
 npm run build
@@ -53,7 +53,7 @@ Poussez votre branche, ouvrez une PR vers `main` et remplissez la checklist prop
 
 ### Publier une version (mainteneur)
 
-Après la fusion : mettre à jour la version dans `package.json` et le `CHANGELOG.md` (via une PR), créer un tag `vX.Y.Z` sur `main`, puis lancer `npm publish`.
+Après la fusion : mettre à jour la version dans `package.json` et le `CHANGELOG.md` (via une PR), créer un tag `vX.Y.Z` sur `main` et le pousser : le workflow `Release` publie sur npm.
 
 ### Changer la bannière (mainteneur)
 
@@ -74,10 +74,10 @@ Thank you for your help! Every change goes through a **Pull Request**: the `main
 git clone https://github.com/kaveraa/prepare-image.git
 cd prepare-image
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
-You need Node.js 22 or more. Chromium is used by the tests that need a real canvas.
+You need Node.js 22 or more. Chromium, Firefox and WebKit are used by the tests that need a real canvas.
 
 ### 2. Create a branch
 
@@ -91,7 +91,7 @@ Suggested prefixes: `feat/` (new feature), `fix/` (bug fix), `docs/` (documentat
 
 ```bash
 npm test              # the pure logic, under Node: byte reading, sizing, orchestration
-npm run test:browser  # the real canvas, in Chromium: decoding, rotation, encoding
+npm run test:browser  # the real canvas, in Chromium, Firefox and WebKit: decoding, rotation, encoding
 npm run test:all      # both
 npm run typecheck
 npm run build
@@ -115,7 +115,7 @@ Push your branch, open a PR to `main` and fill in the checklist. The PR can be m
 
 ### Release a version (maintainer)
 
-After the merge: update the version in `package.json` and the `CHANGELOG.md` (with a PR), create a `vX.Y.Z` tag on `main`, then run `npm publish`.
+After the merge: update the version in `package.json` and the `CHANGELOG.md` (with a PR), create a `vX.Y.Z` tag on `main` and push it: the `Release` workflow publishes to npm.
 
 ### Change the banner (maintainer)
 

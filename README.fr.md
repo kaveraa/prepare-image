@@ -159,7 +159,7 @@ interface PreparedImage {
 | `maxSize` | `2000` | Côté le plus long, en pixels. L'image n'est jamais agrandie |
 | `format` | `'auto'` | `'webp'`, `'jpeg'`, `'png'`, ou `'auto'` : WebP dès que le navigateur sait l'écrire |
 | `quality` | `0.82` | De 0 à 1. Sans effet sur le PNG |
-| `maxBytes` | - | Poids visé. La qualité descend par paliers pour s'en approcher |
+| `maxBytes` | - | Poids visé. La qualité descend par paliers, puis les dimensions si cela ne suffit pas |
 | `background` | `'#ffffff'` | Couleur posée sous la transparence quand la sortie est un JPEG |
 | `alwaysReencode` | `false` | Réencoder même quand rien n'a besoin de changer |
 | `decodeHeic` | - | Votre décodeur HEIC, appelé seulement si le navigateur échoue |

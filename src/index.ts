@@ -17,6 +17,7 @@ import type { Change, DecodedImage, Format, PrepareOptions, PreparedImage } from
 const DEFAULT_MAX_SIZE = 2000
 const DEFAULT_QUALITY = 0.82
 const DEFAULT_BACKGROUND = '#ffffff'
+const MAX_SHRINKS = 4
 
 /**
  * Takes the file someone just picked and returns an image ready to upload:
@@ -87,7 +88,7 @@ export async function prepareImage(input: Blob, options: PrepareOptions = {}): P
     if (options.alwaysReencode !== true && !resized && !converted && !rotated) {
       const cleaned = meta.hasMetadata ? stripMetadata(bytes, kind) : bytes
 
-      if (cleaned !== null) {
+      if (cleaned !== null && (options.maxBytes === undefined || cleaned.byteLength <= options.maxBytes)) {
         if (meta.hasMetadata) {
           changed.push('metadata-removed')
         }
@@ -114,41 +115,54 @@ export async function prepareImage(input: Blob, options: PrepareOptions = {}): P
     const background = options.background ?? DEFAULT_BACKGROUND
 
     // PNG has no quality setting: no point in trying lower.
-    const ladder =
+    let ladder =
       options.maxBytes !== undefined && format !== 'png' ? qualitySteps(quality) : [quality]
 
     let out: Blob | undefined
+    let size = target
 
-    for (const step of ladder) {
-      stopIfAsked(options.signal)
+    for (let shrink = 0; ; shrink++) {
+      for (const step of ladder) {
+        stopIfAsked(options.signal)
 
-      try {
-        out = await imaging.encode(image, { ...target, format, quality: step, background })
-      } catch (error) {
-        // Every error of the package carries a code: the canvas ones too.
-        throw error instanceof PrepareImageError ? error : PrepareImageError.cannotEncode(format, error)
+        try {
+          out = await imaging.encode(image, { ...size, format, quality: step, background })
+        } catch (error) {
+          // Every error of the package carries a code: the canvas ones too.
+          throw error instanceof PrepareImageError ? error : PrepareImageError.cannotEncode(format, error)
+        }
+
+        if (options.maxBytes === undefined || out.size <= options.maxBytes) {
+          break
+        }
       }
 
-      if (options.maxBytes === undefined || out.size <= options.maxBytes) {
+      if (out === undefined) {
+        throw PrepareImageError.cannotEncode(format)
+      }
+
+      if (options.maxBytes === undefined || out.size <= options.maxBytes || shrink === MAX_SHRINKS) {
         break
       }
+
+      // The lowest quality is not enough: shrink the dimensions too.
+      size = fitWithin(image.width, image.height, Math.round(Math.max(size.width, size.height) * 0.75))
+      ladder = ladder.slice(-1)
     }
 
-    if (out === undefined) {
-      throw PrepareImageError.cannotEncode(format)
-    }
+    const shrunk = size !== target
 
     if (rotated) {
       changed.push('rotated')
     }
 
-    if (resized) {
+    if (resized || shrunk) {
       changed.push('resized')
     }
 
     if (converted) {
       changed.push('converted')
-    } else if (!resized && !rotated) {
+    } else if (!resized && !shrunk && !rotated) {
       changed.push('recompressed')
     }
 
@@ -159,8 +173,8 @@ export async function prepareImage(input: Blob, options: PrepareOptions = {}): P
     return {
       file: toFile(out, input, format),
       format,
-      width: target.width,
-      height: target.height,
+      width: size.width,
+      height: size.height,
       bytes: out.size,
       source,
       changed,

@@ -30,7 +30,8 @@ export interface PrepareOptions {
 
   /**
    * Maximum weight of the result, in bytes. The quality is lowered step by
-   * step until it fits this budget. No guarantee: an image may stay above.
+   * step, then the dimensions if that is not enough. No guarantee: an image
+   * may stay above.
    */
   maxBytes?: number
 

@@ -13,7 +13,7 @@ const RED = [255, 0, 0, 255] as const
 const BLUE = [0, 0, 255, 255] as const
 
 /** A 400x200 landscape: left half red, right half blue. */
-function drawHalves(ctx: OffscreenCanvasRenderingContext2D): void {
+function drawHalves(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#ff0000'
   ctx.fillRect(0, 0, 200, 200)
   ctx.fillStyle = '#0000ff'
